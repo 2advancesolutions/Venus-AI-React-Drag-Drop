@@ -92,48 +92,47 @@ function App() {
       return
     }
 
-    const sourceColumn = columns[source.droppableId]
-    const destColumn = columns[destination.droppableId]
-
     // Moving within the same column
     if (source.droppableId === destination.droppableId) {
-      const newTaskIds = Array.from(sourceColumn.taskIds)
-      newTaskIds.splice(source.index, 1)
-      newTaskIds.splice(destination.index, 0, draggableId)
+      setColumns(prev => {
+        const column = prev[source.droppableId]
+        const newTaskIds = Array.from(column.taskIds)
+        newTaskIds.splice(source.index, 1)
+        newTaskIds.splice(destination.index, 0, draggableId)
 
-      const newColumn = {
-        ...sourceColumn,
-        taskIds: newTaskIds
-      }
-
-      setColumns({
-        ...columns,
-        [newColumn.id]: newColumn
+        return {
+          ...prev,
+          [source.droppableId]: {
+            ...column,
+            taskIds: newTaskIds
+          }
+        }
       })
       return
     }
 
     // Moving from one column to another
-    const sourceTaskIds = Array.from(sourceColumn.taskIds)
-    sourceTaskIds.splice(source.index, 1)
-    
-    const newSourceColumn = {
-      ...sourceColumn,
-      taskIds: sourceTaskIds
-    }
+    setColumns(prev => {
+      const startColumn = prev[source.droppableId]
+      const finishColumn = prev[destination.droppableId]
 
-    const destTaskIds = Array.from(destColumn.taskIds)
-    destTaskIds.splice(destination.index, 0, draggableId)
-    
-    const newDestColumn = {
-      ...destColumn,
-      taskIds: destTaskIds
-    }
+      const startTaskIds = Array.from(startColumn.taskIds)
+      startTaskIds.splice(source.index, 1)
 
-    setColumns({
-      ...columns,
-      [newSourceColumn.id]: newSourceColumn,
-      [newDestColumn.id]: newDestColumn
+      const finishTaskIds = Array.from(finishColumn.taskIds)
+      finishTaskIds.splice(destination.index, 0, draggableId)
+
+      return {
+        ...prev,
+        [source.droppableId]: {
+          ...startColumn,
+          taskIds: startTaskIds
+        },
+        [destination.droppableId]: {
+          ...finishColumn,
+          taskIds: finishTaskIds
+        }
+      }
     })
   }
 
