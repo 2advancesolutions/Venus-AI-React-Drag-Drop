@@ -92,48 +92,48 @@ function App() {
       return
     }
 
-    const startColumn = columns[source.droppableId]
-    const finishColumn = columns[destination.droppableId]
-
     // Moving within the same column
-    if (startColumn === finishColumn) {
-      const newTaskIds = Array.from(startColumn.taskIds)
-      newTaskIds.splice(source.index, 1)
-      newTaskIds.splice(destination.index, 0, draggableId)
+    if (source.droppableId === destination.droppableId) {
+      setColumns(prev => {
+        const column = prev[source.droppableId]
+        const newTaskIds = Array.from(column.taskIds)
+        newTaskIds.splice(source.index, 1)
+        newTaskIds.splice(destination.index, 0, draggableId)
 
-      const newColumn = {
-        ...startColumn,
-        taskIds: newTaskIds
-      }
-
-      setColumns(prev => ({
-        ...prev,
-        [newColumn.id]: newColumn
-      }))
+        return {
+          ...prev,
+          [source.droppableId]: {
+            ...column,
+            taskIds: newTaskIds
+          }
+        }
+      })
       return
     }
 
     // Moving from one column to another
-    const startTaskIds = Array.from(startColumn.taskIds)
-    startTaskIds.splice(source.index, 1)
-    const newStartColumn = {
-      ...startColumn,
-      taskIds: startTaskIds
-    }
+    setColumns(prev => {
+      const startColumn = prev[source.droppableId]
+      const finishColumn = prev[destination.droppableId]
 
-    const finishTaskIds = Array.from(finishColumn.taskIds)
-    finishTaskIds.splice(destination.index, 0, draggableId)
-    const newFinishColumn = {
-      ...finishColumn,
-      taskIds: finishTaskIds
-    }
+      const startTaskIds = Array.from(startColumn.taskIds)
+      startTaskIds.splice(source.index, 1)
 
-    // Use functional update to ensure we're working with latest state
-    setColumns(prev => ({
-      ...prev,
-      [newStartColumn.id]: newStartColumn,
-      [newFinishColumn.id]: newFinishColumn
-    }))
+      const finishTaskIds = Array.from(finishColumn.taskIds)
+      finishTaskIds.splice(destination.index, 0, draggableId)
+
+      return {
+        ...prev,
+        [source.droppableId]: {
+          ...startColumn,
+          taskIds: startTaskIds
+        },
+        [destination.droppableId]: {
+          ...finishColumn,
+          taskIds: finishTaskIds
+        }
+      }
+    })
   }
 
   return (
