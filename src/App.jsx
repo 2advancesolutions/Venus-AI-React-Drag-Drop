@@ -106,10 +106,10 @@ function App() {
         taskIds: newTaskIds
       }
 
-      setColumns({
-        ...columns,
+      setColumns(prev => ({
+        ...prev,
         [newColumn.id]: newColumn
-      })
+      }))
       return
     }
 
@@ -128,11 +128,12 @@ function App() {
       taskIds: finishTaskIds
     }
 
-    setColumns({
-      ...columns,
+    // Use functional update to ensure we're working with latest state
+    setColumns(prev => ({
+      ...prev,
       [newStartColumn.id]: newStartColumn,
       [newFinishColumn.id]: newFinishColumn
-    })
+    }))
   }
 
   return (
